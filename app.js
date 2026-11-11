@@ -701,24 +701,34 @@
   // ==========================================================================
   // EXPERIENCIA SELECCIONADA
   // ==========================================================================
+  // EXPERIENCIA: cuatro filtros. Las cinco tarjetas seleccionadas se
+  // distinguen visualmente solo en la vista "Todas", sin una pestana separada.
   const initExperienceFilters = () => {
-    const filters = document.querySelectorAll('.experience__filter');
-    const cards = document.querySelectorAll('.experience-card');
-    if (!filters.length || !cards.length) return;
+    const grid = document.querySelector('.experience__grid');
+    const filters = [...document.querySelectorAll('.experience__filter')];
+    if (!grid || !filters.length) return;
+    const cards = [...grid.querySelectorAll('.experience-card')];
+
+    const applyFilter = (filter) => {
+      const selected = filters.find((button) => button.dataset.filter === filter) || filters[0];
+      const selectedFilter = selected.dataset.filter;
+      filters.forEach((button) => {
+        const active = button === selected;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      cards.forEach((card) => {
+        card.hidden = selectedFilter !== 'all' && card.dataset.category !== selectedFilter;
+      });
+      // La grilla permanece en su orden original cronologico.
+      // data-view activa el tratamiento terracota solo en "Todas".
+      grid.dataset.view = selectedFilter;
+    };
 
     filters.forEach((button) => {
-      button.addEventListener('click', () => {
-        const filter = button.dataset.filter || 'all';
-        filters.forEach((item) => {
-          const active = item === button;
-          item.classList.toggle('is-active', active);
-          item.setAttribute('aria-pressed', String(active));
-        });
-        cards.forEach((card) => {
-          card.hidden = filter !== 'all' && card.dataset.category !== filter;
-        });
-      });
+      button.addEventListener('click', () => applyFilter(button.dataset.filter));
     });
+    applyFilter('all');
   };
 
 
